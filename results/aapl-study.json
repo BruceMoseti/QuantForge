@@ -24,6 +24,7 @@
   },
   "book_audit": {
     "rows": 301587,
+    "normalized_timestamp_rows": 0,
     "visible_delta_checks": 290254,
     "event_price_outside_depth": 0,
     "unchanged_book_checks": 11332,

@@ -1,8 +1,6 @@
 PYTHON ?= python3
-LOBSTER := .artifacts/AAPL_2012-06-21_34200000_57600000
-TRACE := results/latency-trace.csv.gz
 
-.PHONY: test demo panel-demo data study figure
+.PHONY: test demo panel-demo data data-all study study-all figure
 
 test:
 	$(PYTHON) -m unittest discover -s tests
@@ -20,11 +18,14 @@ panel-demo:
 data:
 	$(PYTHON) scripts/fetch_sample.py
 
+data-all:
+	$(PYTHON) scripts/fetch_sample.py --all
+
 study:
-	$(PYTHON) -m quantforge --messages $(LOBSTER)_message_5.csv \
-	  --orderbook $(LOBSTER)_orderbook_5.csv --latency $(TRACE) \
-	  --source "LOBSTER AAPL, 2012-06-21, depth 5" \
-	  --latency-source "Exchange-to-book capture in an Ubuntu 26.04 arm64 VM; synthetic traffic with 2% injected packet loss"
+	$(PYTHON) -m scripts.replay_samples
+
+study-all:
+	$(PYTHON) -m scripts.replay_samples --all
 
 figure:
 	$(PYTHON) -m scripts.plot_study

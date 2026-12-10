@@ -12,9 +12,27 @@ EXAMPLES = Path(__file__).parents[1] / "examples"
 class ReplayTests(unittest.TestCase):
     def test_exact_nanoseconds_and_no_silent_rounding(self):
         self.assertEqual(timestamp_ns("34200.00426064"), 34_200_004_260_640)
-        for invalid in ("34200.0000000001", "-1", "86400", "1e-5", "1."):
+        for invalid in ("34200.000000000004", "34200.0000000001", "-1", "86400", "1e-5", "1."):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 timestamp_ns(invalid)
+
+    def test_message_timestamps_normalize_near_nanosecond_export_noise(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            messages, book = Path(tmp) / "messages.csv", Path(tmp) / "book.csv"
+            messages.write_text("1.123456789004,1,1,10,100,1\n2.999999999996,5,2,2,115,-1\n")
+            book.write_text("120,10,100,10\n" * 2)
+            tape, audit = load_session(messages, book)
+        self.assertEqual([row.time_ns for row in tape], [1_123_456_789, 3_000_000_000])
+        self.assertEqual(audit.normalized_timestamp_rows, 2)
+        self.assertEqual(audit.mismatched_rows, 0)
+
+    def test_message_timestamp_rejects_sub_nanosecond_precision_beyond_tolerance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            messages, book = Path(tmp) / "messages.csv", Path(tmp) / "book.csv"
+            messages.write_text("1.123456789125,1,1,10,100,1\n")
+            book.write_text("120,10,100,10\n")
+            with self.assertRaisesRegex(ValueError, "within 0.01 ns"):
+                load_session(messages, book)
 
     def test_realistic_truncated_levels_do_not_imply_missing_size(self):
         tape, audit = load_session(EXAMPLES / "demo_message.csv", EXAMPLES / "demo_orderbook.csv")

@@ -4,13 +4,29 @@
 
 **Replay a historical order book to measure how arrival delay changes simulated fills and execution costs.**
 
-[Study](#aapl-replay-study) · [Demo](#demo) · [Architecture](#architecture) · [Run it](#run-it) · [Research notes](docs/STUDY.md)
+[Study](#five-stock-replay-study) · [Demo](#demo) · [Architecture](#architecture) · [Run it](#run-it) · [Research notes](docs/STUDY.md)
 
 </div>
 
 **Research question.** If the median delay stays almost the same but the slowest orders arrive much later, how often do the same orders fill at a different price or in a different quantity? How much does that change their cost?
 
 QuantForge replays the same hypothetical order at different arrival times. It keeps the decision time, side, size, and recorded market events unchanged, then looks up the displayed book at each simulated arrival. The order takes the available liquidity; any remaining shares are cancelled.
+
+## Five-Stock Replay Study
+
+The study covers all five full-session, depth-five books in LOBSTER's public sample, from June 21, 2012. On each book, the same alternating 100-share buys and sells are replayed once a second under a fixed median delay and draws from the same latency trace. The draws raised applied p99 delay from **10.50 µs to 1.82 ms**.
+
+| Stock | Paired orders | Different fill price | Different executed quantity | Mean cost change / order (USD) |
+| --- | ---: | ---: | ---: | ---: |
+| AAPL | 23,398 | 6 | 0 | -0.000211 |
+| AMZN | 23,398 | 2 | 0 | -0.000385 |
+| GOOG | 23,398 | 0 | 0 | 0 |
+| INTC | 23,398 | 0 | 0 | 0 |
+| MSFT | 23,398 | 0 | 0 | 0 |
+
+**Eight fill prices changed out of 116,990 paired orders.** The largest individual cost change was an $8.79 decrease on AMZN, even though each stock's signed mean change was less than $0.0004 in magnitude. That separates a rare difference on one order from a shift in average cost. This is a comparison across stocks on one date, not evidence that the same result holds on other days or in live routing.
+
+The [five-stock results](results/five-stock-study.json) include the capped-delay arm, per-book audits, and hashes of every input. They use the same settings as the original AAPL study.
 
 ## AAPL Replay Study
 
@@ -53,8 +69,8 @@ Arrival book + order -> filled shares, average price, and cost
 
 | Decision | Why it matters |
 | --- | --- |
-| **Audit only what the feed shows.** | [`replay.py`](quantforge/replay.py) distinguishes zero displayed size inside the known book from unknown size beyond the last reported level. It checked 301,586 book transitions in this session without a mismatch. |
-| **Use exact timestamps and prices.** | Replay reads integer nanoseconds and price ticks. The last event at or before the requested time supplies the book; file order breaks timestamp ties. |
+| **Audit only what the feed shows.** | [`replay.py`](quantforge/replay.py) distinguishes zero displayed size inside the known book from unknown size beyond the last reported level. Across these five books, 1,747,020 transitions passed the checks. |
+| **Use integer timestamps and prices.** | The loader counts and normalizes vendor timestamps that are within 0.01 ns of a whole nanosecond. Wider deviations are rejected. Replay uses integer nanoseconds and price ticks; file order breaks timestamp ties. |
 | **Separate spread from delay.** | [`execution.py`](quantforge/execution.py) charges crossing from the arrival midpoint and delay from decision midpoint to arrival midpoint. On filled shares they add to the difference from decision midpoint to fill price, so the spread is not charged twice. |
 | **Compare price and quantity separately.** | [`__main__.py`](quantforge/__main__.py) compares volume-weighted prices only when both arms execute shares. It counts quantity changes separately, so identical total volume cannot hide differences on individual orders. |
 
@@ -72,15 +88,17 @@ Python 3.11+ and `make`; no Python packages to install.
 make test
 make demo
 make panel-demo
-make data                    # fetch the pinned public LOBSTER sample
+make data                    # fetch just the AAPL sample
 make -s study | cmp - results/aapl-study.json
 make -s figure | cmp - results/latency-and-cost.svg
+make data-all                # fetch all five checksum-pinned books (~24 MB)
+make -s study-all | cmp - results/five-stock-study.json
 ```
 
 Use `python3 -m quantforge --help` to run another session. `--details` writes one CSV row per probe, including exact filled notional in integer price units. See the [research notes](docs/STUDY.md) for the cost equations and the capture settings.
 
 ## What the replay cannot tell us
 
-This is one session, with independent delay draws rather than the trace's original sequence. It is not a profit backtest: no passive queue position, hidden liquidity, interaction between probes, or market impact is modelled. Repeating the study across more sessions is the next test. A separate firm-level study still needs a historical universe, delisting returns, and verified feature availability timestamps.
+These five books are from one trading date and use independent delay draws rather than the trace's original sequence. This is not a profit backtest: no passive queue position, hidden liquidity, interaction between probes, or market impact is modelled. The next test is whether the result repeats on independent trading dates. A separate firm-level study still needs a historical universe, delisting returns, and verified feature availability timestamps.
 
 **Market data:** [LOBSTER sample](https://php.lobsterdata.com/info/DataSamples.php) and [file format](https://php.lobsterdata.com/info/DataStructure.php). The market-data files are downloaded directly, not included in this repository.

@@ -2,6 +2,7 @@
 
 import csv
 from dataclasses import dataclass
+from decimal import Decimal
 from itertools import zip_longest
 from pathlib import Path
 
@@ -10,6 +11,7 @@ NS_PER_SECOND = 1_000_000_000
 DAY_NS = 86_400 * NS_PER_SECOND
 DUMMY_PRICE = 9_999_999_999
 VISIBLE = (1, 2, 3, 4)
+TIMESTAMP_NOISE_NS = Decimal("0.01")
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +40,7 @@ class Snapshot:
 @dataclass(slots=True)
 class Audit:
     rows: int = 0
+    normalized_timestamp_rows: int = 0
     visible_delta_checks: int = 0
     event_price_outside_depth: int = 0
     unchanged_book_checks: int = 0
@@ -47,15 +50,28 @@ class Audit:
 
 
 def timestamp_ns(value: str) -> int:
+    return _timestamp_ns(value, normalize_export_noise=False)[0]
+
+
+def _timestamp_ns(value: str, *, normalize_export_noise: bool) -> tuple[int, bool]:
     whole, dot, fraction = value.partition(".")
     if not whole.isascii() or not whole.isdecimal() or (
-        dot and (not fraction.isascii() or not fraction.isdecimal() or len(fraction) > 9)
+        dot and (not fraction.isascii() or not fraction.isdecimal())
     ):
         raise ValueError(f"invalid seconds since midnight: {value!r}")
-    time = int(whole) * NS_PER_SECOND + int(fraction.ljust(9, "0"))
+    time = int(whole) * NS_PER_SECOND + int(fraction[:9].ljust(9, "0"))
+    extra = fraction[9:]
+    if extra:
+        if not normalize_export_noise:
+            raise ValueError(f"invalid seconds since midnight: {value!r}")
+        remainder = Decimal(f"0.{extra}")
+        if remainder >= 1 - TIMESTAMP_NOISE_NS:
+            time += 1
+        elif remainder > TIMESTAMP_NOISE_NS:
+            raise ValueError(f"message timestamp is not within {TIMESTAMP_NOISE_NS} ns of a nanosecond: {value!r}")
     if time >= DAY_NS:
         raise ValueError("timestamp is outside a single session day")
-    return time
+    return time, bool(extra)
 
 
 def _levels(values: list[int], side: int) -> tuple[Level, ...]:
@@ -120,7 +136,8 @@ def load_session(messages: Path, orderbook: Path) -> tuple[list[Snapshot], Audit
                     depth = len(row) // 4
                 elif len(row) != 4 * depth:
                     raise ValueError("book depth changed within the file")
-                time = timestamp_ns(event[0])
+                time, normalized = _timestamp_ns(event[0], normalize_export_noise=True)
+                audit.normalized_timestamp_rows += normalized
                 kind, order_id, quantity, price, side = map(int, event[1:])
                 if kind not in range(1, 8) or order_id < 0 or quantity < 0:
                     raise ValueError("invalid event type, order ID, or quantity")

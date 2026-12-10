@@ -1,0 +1,457 @@
+{
+  "AAPL": {
+    "session": "LOBSTER AAPL, 2012-06-21, depth 5",
+    "latency_source": "Exchange-to-book capture in an Ubuntu 26.04 arm64 VM; synthetic traffic with 2% injected packet loss",
+    "inputs": {
+      "messages": {
+        "name": "AAPL_2012-06-21_34200000_57600000_message_5.csv",
+        "sha256": "8ca6fcbbf439c973d8ef74cb096a3aa340f66db816feea3ef09dcb7522bb625d"
+      },
+      "orderbook": {
+        "name": "AAPL_2012-06-21_34200000_57600000_orderbook_5.csv",
+        "sha256": "9a93bc2d754b5f7e02dd44cb112a19f86534212875e3b85b38ff99f6620b1f66"
+      },
+      "latency": {
+        "name": "latency-trace.csv.gz",
+        "sha256": "43ef711561ef327e385237de45039f58636f17bb93df855d41dd9c8d912a1d0e"
+      }
+    },
+    "config": {
+      "shares": 100,
+      "interval_ns": 1000000000,
+      "mark_horizon_ns": 1000000000,
+      "fee_bps": "0.3",
+      "seed": 42
+    },
+    "book_audit": {
+      "rows": 301587,
+      "normalized_timestamp_rows": 0,
+      "visible_delta_checks": 290254,
+      "event_price_outside_depth": 0,
+      "unchanged_book_checks": 11332,
+      "unverified_rows": 1,
+      "mismatched_rows": 0,
+      "first_mismatch": null
+    },
+    "latency_samples": 30000,
+    "paired_decisions": 23398,
+    "decisions_skipped_without_midpoint": 0,
+    "comparison": {
+      "fixed_median": {
+        "delay_p50_ns": 10500,
+        "delay_p99_ns": 10500,
+        "delay_max_ns": 10500,
+        "filled_shares": 2330464,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "10.12003574215744935464569621",
+        "p99_cost_usd": "20.7189288",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.00000",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      },
+      "empirical": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 3105167,
+        "filled_shares": 2330464,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 6,
+        "mean_cost_usd": "10.11982504104196939909393965",
+        "p99_cost_usd": "20.7189288",
+        "mean_paired_delta_usd": "-0.0002107011154799555517565603898",
+        "min_paired_delta_usd": "-3.299901",
+        "max_paired_delta_usd": "0.9600288",
+        "higher_cost_decisions": 2,
+        "lower_cost_decisions": 4
+      },
+      "clipped_p99": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 1913417,
+        "filled_shares": 2330464,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 6,
+        "mean_cost_usd": "10.11982504104196939909393965",
+        "p99_cost_usd": "20.7189288",
+        "mean_paired_delta_usd": "-0.0002107011154799555517565603898",
+        "min_paired_delta_usd": "-3.299901",
+        "max_paired_delta_usd": "0.9600288",
+        "higher_cost_decisions": 2,
+        "lower_cost_decisions": 4
+      }
+    }
+  },
+  "AMZN": {
+    "session": "LOBSTER AMZN, 2012-06-21, depth 5",
+    "latency_source": "Exchange-to-book capture in an Ubuntu 26.04 arm64 VM; synthetic traffic with 2% injected packet loss",
+    "inputs": {
+      "messages": {
+        "name": "AMZN_2012-06-21_34200000_57600000_message_5.csv",
+        "sha256": "be35922a0a6e677d153b5e47dd63c0107a32ae35e3a15003eed089e19f0a882e"
+      },
+      "orderbook": {
+        "name": "AMZN_2012-06-21_34200000_57600000_orderbook_5.csv",
+        "sha256": "e2d3408318ae76200eba27cb9b7cb326aeb73e933d45af261b7db6886051caae"
+      },
+      "latency": {
+        "name": "latency-trace.csv.gz",
+        "sha256": "43ef711561ef327e385237de45039f58636f17bb93df855d41dd9c8d912a1d0e"
+      }
+    },
+    "config": {
+      "shares": 100,
+      "interval_ns": 1000000000,
+      "mark_horizon_ns": 1000000000,
+      "fee_bps": "0.3",
+      "seed": 42
+    },
+    "book_audit": {
+      "rows": 155935,
+      "normalized_timestamp_rows": 1,
+      "visible_delta_checks": 153490,
+      "event_price_outside_depth": 0,
+      "unchanged_book_checks": 2444,
+      "unverified_rows": 1,
+      "mismatched_rows": 0,
+      "first_mismatch": null
+    },
+    "latency_samples": 30000,
+    "paired_decisions": 23398,
+    "decisions_skipped_without_midpoint": 0,
+    "comparison": {
+      "fixed_median": {
+        "delay_p50_ns": 10500,
+        "delay_p99_ns": 10500,
+        "delay_max_ns": 10500,
+        "filled_shares": 2328463,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "7.669010394666210787246773228",
+        "p99_cost_usd": "19.1524494",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.00000",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      },
+      "empirical": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 3105167,
+        "filled_shares": 2328463,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 2,
+        "mean_cost_usd": "7.668625757945123514830327378",
+        "p99_cost_usd": "19.1524494",
+        "mean_paired_delta_usd": "-0.0003846367210872724164458500727",
+        "min_paired_delta_usd": "-8.7897363",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 2
+      },
+      "clipped_p99": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 1913417,
+        "filled_shares": 2328463,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 2,
+        "mean_cost_usd": "7.668625757945123514830327378",
+        "p99_cost_usd": "19.1524494",
+        "mean_paired_delta_usd": "-0.0003846367210872724164458500727",
+        "min_paired_delta_usd": "-8.7897363",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 2
+      }
+    }
+  },
+  "GOOG": {
+    "session": "LOBSTER GOOG, 2012-06-21, depth 5",
+    "latency_source": "Exchange-to-book capture in an Ubuntu 26.04 arm64 VM; synthetic traffic with 2% injected packet loss",
+    "inputs": {
+      "messages": {
+        "name": "GOOG_2012-06-21_34200000_57600000_message_5.csv",
+        "sha256": "95a70c44ed1ae0effc56f28e79d12a8f105b29bd21482ed78deff20167a5e8e0"
+      },
+      "orderbook": {
+        "name": "GOOG_2012-06-21_34200000_57600000_orderbook_5.csv",
+        "sha256": "1a4691864742cc8cd033f22892d4b3e953c620c4b4ffc9487a7edc4d0073d945"
+      },
+      "latency": {
+        "name": "latency-trace.csv.gz",
+        "sha256": "43ef711561ef327e385237de45039f58636f17bb93df855d41dd9c8d912a1d0e"
+      }
+    },
+    "config": {
+      "shares": 100,
+      "interval_ns": 1000000000,
+      "mark_horizon_ns": 1000000000,
+      "fee_bps": "0.3",
+      "seed": 42
+    },
+    "book_audit": {
+      "rows": 112673,
+      "normalized_timestamp_rows": 0,
+      "visible_delta_checks": 108759,
+      "event_price_outside_depth": 0,
+      "unchanged_book_checks": 3913,
+      "unverified_rows": 1,
+      "mismatched_rows": 0,
+      "first_mismatch": null
+    },
+    "latency_samples": 30000,
+    "paired_decisions": 23398,
+    "decisions_skipped_without_midpoint": 0,
+    "comparison": {
+      "fixed_median": {
+        "delay_p50_ns": 10500,
+        "delay_p99_ns": 10500,
+        "delay_max_ns": 10500,
+        "filled_shares": 2322087,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "16.65052390600906060347038208",
+        "p99_cost_usd": "46.934321",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.00000",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      },
+      "empirical": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 3105167,
+        "filled_shares": 2322087,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "16.65052390600906060347038208",
+        "p99_cost_usd": "46.934321",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.00000",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      },
+      "clipped_p99": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 1913417,
+        "filled_shares": 2322087,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "16.65052390600906060347038208",
+        "p99_cost_usd": "46.934321",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.00000",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      }
+    }
+  },
+  "INTC": {
+    "session": "LOBSTER INTC, 2012-06-21, depth 5",
+    "latency_source": "Exchange-to-book capture in an Ubuntu 26.04 arm64 VM; synthetic traffic with 2% injected packet loss",
+    "inputs": {
+      "messages": {
+        "name": "INTC_2012-06-21_34200000_57600000_message_5.csv",
+        "sha256": "b62066aa7e0b333cbcda4b19aad611adc313208f9cc02313688469f84ccf9e06"
+      },
+      "orderbook": {
+        "name": "INTC_2012-06-21_34200000_57600000_orderbook_5.csv",
+        "sha256": "cf3f0980e05adc0f1289500c531ac26811992147db1e73f11cbe24f15fa5e75d"
+      },
+      "latency": {
+        "name": "latency-trace.csv.gz",
+        "sha256": "43ef711561ef327e385237de45039f58636f17bb93df855d41dd9c8d912a1d0e"
+      }
+    },
+    "config": {
+      "shares": 100,
+      "interval_ns": 1000000000,
+      "mark_horizon_ns": 1000000000,
+      "fee_bps": "0.3",
+      "seed": 42
+    },
+    "book_audit": {
+      "rows": 581030,
+      "normalized_timestamp_rows": 4,
+      "visible_delta_checks": 577470,
+      "event_price_outside_depth": 0,
+      "unchanged_book_checks": 3559,
+      "unverified_rows": 1,
+      "mismatched_rows": 0,
+      "first_mismatch": null
+    },
+    "latency_samples": 30000,
+    "paired_decisions": 23398,
+    "decisions_skipped_without_midpoint": 0,
+    "comparison": {
+      "fixed_median": {
+        "delay_p50_ns": 10500,
+        "delay_p99_ns": 10500,
+        "delay_max_ns": 10500,
+        "filled_shares": 2339800,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "0.5876971493375502179673476366",
+        "p99_cost_usd": "1.08058",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.00000",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      },
+      "empirical": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 3105167,
+        "filled_shares": 2339800,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "0.5876971493375502179673476366",
+        "p99_cost_usd": "1.08058",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.00000",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      },
+      "clipped_p99": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 1913417,
+        "filled_shares": 2339800,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "0.5876971493375502179673476366",
+        "p99_cost_usd": "1.08058",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.00000",
+        "max_paired_delta_usd": "0.00000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      }
+    }
+  },
+  "MSFT": {
+    "session": "LOBSTER MSFT, 2012-06-21, depth 5",
+    "latency_source": "Exchange-to-book capture in an Ubuntu 26.04 arm64 VM; synthetic traffic with 2% injected packet loss",
+    "inputs": {
+      "messages": {
+        "name": "MSFT_2012-06-21_34200000_57600000_message_5.csv",
+        "sha256": "cf720eaed847d59b79ab3c34b22de366c6c70c7d4ac4239fa787aacaa6a12c59"
+      },
+      "orderbook": {
+        "name": "MSFT_2012-06-21_34200000_57600000_orderbook_5.csv",
+        "sha256": "95d472fffeb1bb033ac1eedbeec8e409e73041d98f0605ac112c5e1d66dad5a8"
+      },
+      "latency": {
+        "name": "latency-trace.csv.gz",
+        "sha256": "43ef711561ef327e385237de45039f58636f17bb93df855d41dd9c8d912a1d0e"
+      }
+    },
+    "config": {
+      "shares": 100,
+      "interval_ns": 1000000000,
+      "mark_horizon_ns": 1000000000,
+      "fee_bps": "0.3",
+      "seed": 42
+    },
+    "book_audit": {
+      "rows": 595800,
+      "normalized_timestamp_rows": 3,
+      "visible_delta_checks": 592183,
+      "event_price_outside_depth": 0,
+      "unchanged_book_checks": 3616,
+      "unverified_rows": 1,
+      "mismatched_rows": 0,
+      "first_mismatch": null
+    },
+    "latency_samples": 30000,
+    "paired_decisions": 23398,
+    "decisions_skipped_without_midpoint": 0,
+    "comparison": {
+      "fixed_median": {
+        "delay_p50_ns": 10500,
+        "delay_p99_ns": 10500,
+        "delay_max_ns": 10500,
+        "filled_shares": 2339800,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "0.5967590372980596632190785537",
+        "p99_cost_usd": "1.09024",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.000",
+        "max_paired_delta_usd": "0.000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      },
+      "empirical": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 3105167,
+        "filled_shares": 2339800,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "0.5967590372980596632190785537",
+        "p99_cost_usd": "1.09024",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.000",
+        "max_paired_delta_usd": "0.000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      },
+      "clipped_p99": {
+        "delay_p50_ns": 10542,
+        "delay_p99_ns": 1815625,
+        "delay_max_ns": 1913417,
+        "filled_shares": 2339800,
+        "requested_shares": 2339800,
+        "changed_fill_quantity_decisions": 0,
+        "decisions_with_fills_in_both": 23398,
+        "changed_fill_price_decisions": 0,
+        "mean_cost_usd": "0.5967590372980596632190785537",
+        "p99_cost_usd": "1.09024",
+        "mean_paired_delta_usd": "0E-7",
+        "min_paired_delta_usd": "0.000",
+        "max_paired_delta_usd": "0.000",
+        "higher_cost_decisions": 0,
+        "lower_cost_decisions": 0
+      }
+    }
+  }
+}
