@@ -2,71 +2,61 @@
 
 # QuantForge
 
-**A historical market replay lab that connects measured systems latency to the cost of executing an order.**
+**Replay a historical order book to measure how arrival delay changes simulated fills and execution costs.**
 
-[Demo](#demo) · [Results](#results) · [Architecture](#architecture) · [Run it](#run-it) · [Research notes](docs/STUDY.md)
+[Study](#aapl-replay-study) · [Demo](#demo) · [Architecture](#architecture) · [Run it](#run-it) · [Research notes](docs/STUDY.md)
 
 </div>
 
-**Research question.** If the median delay stays almost the same but the tail gets much longer, do the same orders fill at meaningfully different prices?
+**Research question.** If the median delay stays almost the same but the slowest orders arrive much later, how often do the same orders fill at a different price or in a different quantity? How much does that change their cost?
 
-QuantForge takes timings from the [C++ Trading Engine](https://github.com/BruceMoseti/C-Low-Latency-Trading-Systems-Engine) and applies them to identical orders on a **historical** book. Unlike the [LOB simulator](https://github.com/BruceMoseti/lob-simulator), it does not generate the market. Only the order's delay changes between runs.
+QuantForge replays the same hypothetical order at different arrival times. It keeps the decision time, side, size, and recorded market events unchanged, then looks up the displayed book at each simulated arrival. The order takes the available liquidity; any remaining shares are cancelled.
 
-![Applied p99 delay rose from 10.50 microseconds to 1.82 milliseconds; the cost changed for only six of 23,398 paired orders.](results/latency-and-cost.svg)
+## AAPL Replay Study
 
-## Highlights
+The replay uses the June 21, 2012 AAPL session: five displayed levels per side and alternating 100-share buys and sells once per second. A separate latency capture supplies the delays. The comparison uses a fixed median, draws from that capture, and the same draws capped at the capture's 99th percentile. The fee is an illustrative 0.3 basis points.
 
-| Highlight | Evidence |
-| --- | --- |
-| **301,587 historical records replayed** | 290,254 visible-event delta checks and 11,332 unchanged-book checks passed. The first row seeds the book. |
-| **23,398 paired order decisions** | Fixed median, draws from the measured trace, and the same draws clipped at the trace p99. All three arms use the same order times, sides, and sizes. |
-| **Cost that reconciles** | Spread and displayed depth, midpoint movement before arrival, fees, and the cost of shares left unfilled are reported separately. |
-| **Point-in-time firm features** | Later filings and corrections cannot leak into earlier decisions. The examples run without a download. |
+| Applied delay | Median | p99 | Orders with a different fill price | Mean cost / order |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed at the trace median | 10.50 µs | 10.50 µs | Baseline | $10.12004 |
+| Draws from the capture | 10.54 µs | 1.82 ms | 6 | $10.11983 |
+| Same draws capped at trace p99 | 10.54 µs | 1.82 ms | 6 | $10.11983 |
+
+**Six fill prices changed out of 23,398 decisions.** No order changed its executed quantity; every arm filled 2,330,464 of 2,339,800 shares. For the six affected orders, costs ranged from $3.30 lower to $0.96 higher than with fixed delay. Capping the tail cut the maximum delay from 3.11 ms to 1.91 ms without changing fills or costs. In this session, a much higher p99 had almost no effect on average cost.
+
+![Empirical exceedance curve for 30,000 captured delays. Median: 10.50 microseconds; p99: 1,913.4 microseconds.](results/latency-and-cost.svg)
+
+The curve shows the **input capture**, not the resampled delays in the table. The vertical axis gives the share of samples exceeding each delay threshold. The trace measures exchange-to-book delay on **synthetic traffic**; it does not measure order-routing latency for AAPL. See the [bundled trace](results/latency-trace.csv.gz) and the [full replay results with input hashes](results/aapl-study.json).
 
 ## Demo
 
-```console
-$ make -s demo
+```sh
+make -s demo
 ```
 
-In the [offline fixture](examples/demo_orderbook.csv), a 100-share sell is decided at 100 ms. The best bid stays at $100.00, but its displayed size drops from 400 to 50 shares **100 µs** after the decision.
+The [offline demo](examples/demo_orderbook.csv) shows why a fill price can change even when the best bid and midpoint do not. A 100-share sell is submitted at 100 ms. The displayed size at $100.00 drops from 400 shares to 50 before the slower order arrives.
 
 | Applied delay | What the sell can take | Total cost vs. the decision midpoint |
 | --- | --- | ---: |
 | 50 µs (fixed) | 100 shares at $100.00 | $1.300000 |
 | 150 µs (fixture draw) | 50 at $100.00 and 50 at $99.99 | $1.799985 |
 
-The fill count and midpoint are unchanged. The cost difference is almost entirely from walking a second bid level, not from the market moving away. The historical study uses the same accounting.
-
-## Results
-
-**The delay tail got much longer. The order costs barely changed.** The replay uses the June 21, 2012 AAPL session from LOBSTER, with five displayed levels per side, 100-share probes once per second, and an illustrative 0.3 bps fee.
-
-| Applied delay | Sample p99 | Maximum | Mean cost / order | Higher / lower cost vs. fixed |
-| --- | ---: | ---: | ---: | ---: |
-| Fixed at the trace median | 10.50 µs | 10.50 µs | $10.12004 | — |
-| Draws from measured timings | 1.82 ms | 3.11 ms | $10.11983 | 2 / 4 |
-| Same draws clipped at the trace p99 | 1.82 ms | 1.91 ms | $10.11983 | 2 / 4 |
-
-Every arm filled **2,330,464 of 2,339,800 shares**. Clipping reduced the maximum applied delay, but it changed neither costs nor fills relative to the measured draws. For these probes, a larger latency number only mattered if it changed the executable book at arrival.
-
-**Provenance.** The [timing trace](results/trading-engine-latency.csv.gz) contains 30,000 actual exchange-to-book timings from a separate run on an arm64 Linux VM, with synthetic traffic and 2% configured packet loss. It is a systems-delay input, not measured order-routing latency for AAPL. The [result JSON](results/aapl-study.json) contains the exact numbers, study settings, and input hashes.
+Both orders fill the full 100 shares. The second order costs nearly $0.50 more because it uses a second bid level, not because the midpoint moved.
 
 ## Architecture
 
 ```text
-LOBSTER messages + books  ->  audit displayed liquidity -+
-Trading Engine timings    ->  draw or cap applied delay -+
-                                                        v
-Same order at t  ->  book at t + delay  ->  fills and costs
+Messages + snapshots -> verify displayed book
+Order time + delay   -> look up book at arrival
+Arrival book + order -> filled shares, average price, and cost
 ```
 
 | Decision | Why it matters |
 | --- | --- |
-| **Audit only what the feed shows.** | [`replay.py`](quantforge/replay.py) distinguishes zero displayed size inside the known book from unknown size beyond the last reported level. It does not invent orders to explain a level that moves into or out of view. |
+| **Audit only what the feed shows.** | [`replay.py`](quantforge/replay.py) distinguishes zero displayed size inside the known book from unknown size beyond the last reported level. It checked 301,586 book transitions in this session without a mismatch. |
 | **Use exact timestamps and prices.** | Replay reads integer nanoseconds and price ticks. The last event at or before the requested time supplies the book; file order breaks timestamp ties. |
 | **Separate spread from delay.** | [`execution.py`](quantforge/execution.py) charges crossing from the arrival midpoint and delay from decision midpoint to arrival midpoint. On filled shares they add to the difference from decision midpoint to fill price, so the spread is not charged twice. |
-| **Treat each probe independently.** | A buy takes the cheapest displayed asks; a sell takes the highest bids. The book is not depleted for future probes. Unfilled shares are evaluated against a later mark, which is used for reporting, never for the order decision. |
+| **Compare price and quantity separately.** | [`__main__.py`](quantforge/__main__.py) compares volume-weighted prices only when both arms execute shares. It counts quantity changes separately, so identical total volume cannot hide differences on individual orders. |
 
 ## Firm-level inputs
 
@@ -87,10 +77,10 @@ make -s study | cmp - results/aapl-study.json
 make -s figure | cmp - results/latency-and-cost.svg
 ```
 
-Use `python3 -m quantforge --help` to run another session. `--details` writes one CSV row per probe and will not overwrite an existing file. See the [research notes](docs/STUDY.md) for the fill and cost equations and the original trace capture settings.
+Use `python3 -m quantforge --help` to run another session. `--details` writes one CSV row per probe, including exact filled notional in integer price units. See the [research notes](docs/STUDY.md) for the cost equations and the capture settings.
 
 ## What the replay cannot tell us
 
 This is one session, with independent delay draws rather than the trace's original sequence. It is not a profit backtest: no passive queue position, hidden liquidity, interaction between probes, or market impact is modelled. Repeating the study across more sessions is the next test. A separate firm-level study still needs a historical universe, delisting returns, and verified feature availability timestamps.
 
-**Sources:** [LOBSTER sample](https://php.lobsterdata.com/info/DataSamples.php) and [data format](https://php.lobsterdata.com/info/DataStructure.php) (market-data files not included); [pinned Trading Engine source](https://github.com/BruceMoseti/C-Low-Latency-Trading-Systems-Engine/tree/f09fe1bfd589a64ed502886e700c7ffb1ea7706c); [replay assumptions and limitations](https://hft.readthedocs.io/en/latest/order_fill.html).
+**Market data:** [LOBSTER sample](https://php.lobsterdata.com/info/DataSamples.php) and [file format](https://php.lobsterdata.com/info/DataStructure.php). The market-data files are downloaded directly, not included in this repository.

@@ -17,6 +17,7 @@ BPS_PER_UNIT = 10_000
 @dataclass(frozen=True, slots=True)
 class Cost:
     filled: int
+    fill_notional_ticks: int
     spread_depth_usd: Decimal
     delay_usd: Decimal
     fees_usd: Decimal
@@ -55,6 +56,7 @@ def estimate_cost(
     units = 2 * TICKS_PER_DOLLAR
     return Cost(
         filled,
+        notional,
         Decimal(side * (2 * notional - filled * mid)) / units,
         Decimal(side * filled * (mid - decision_mid)) / units,
         Decimal(notional) * bps / (TICKS_PER_DOLLAR * BPS_PER_UNIT),
@@ -63,7 +65,7 @@ def estimate_cost(
 
 
 def read_latency(path: Path) -> list[int]:
-    """Read the C++ trading engine's consecutive exchange-to-book samples."""
+    """Read consecutive delay samples in nanoseconds from a CSV."""
     open_csv = gzip.open if path.suffix == ".gz" else open
     with open_csv(path, mode="rt", newline="", encoding="utf-8") as source:
         reader = csv.DictReader(source)

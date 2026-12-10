@@ -1,8 +1,10 @@
 import unittest
 from decimal import Decimal
+from pathlib import Path
 
-from quantforge.execution import compare, estimate_cost
-from quantforge.replay import Book, Snapshot
+from quantforge.__main__ import summarize
+from quantforge.execution import compare, estimate_cost, read_latency
+from quantforge.replay import Book, Snapshot, load_session
 
 
 class ExecutionTests(unittest.TestCase):
@@ -54,3 +56,15 @@ class ExecutionTests(unittest.TestCase):
         self.assertIn(100, empirical)
         self.assertEqual(clipped, [min(sample, 1) for sample in empirical])
         self.assertTrue(all(p.latency_ns == 1 for p in probes if p.policy == "fixed_median"))
+
+    def test_same_share_count_can_hide_a_change_in_execution_price(self):
+        examples = Path(__file__).resolve().parents[1] / "examples"
+        rows, _ = load_session(examples / "demo_message.csv", examples / "demo_orderbook.csv")
+        probes, _ = compare(
+            rows, read_latency(examples / "demo_latency.csv"), quantity=100, interval_ns=100_000_000,
+            horizon_ns=50_000_000, fee_bps=Decimal("0.3"), seed=1,
+        )
+        measured = summarize(probes)["empirical"]
+        self.assertEqual(measured["changed_fill_quantity_decisions"], 0)
+        self.assertEqual(measured["changed_fill_price_decisions"], 1)
+        self.assertEqual(measured["max_paired_delta_usd"], Decimal("0.499985"))

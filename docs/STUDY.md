@@ -25,21 +25,19 @@ Let `s` be +1 for buys or -1 for sells, `m0` the midpoint at decision, `ma` the 
 
 The first two terms add to `s × q × (p − m0)`, so spread is not charged again as slippage. Costs can be negative when prices move in favor of the order. If trading is halted or the quote is unusable at arrival, there is no fill; the opportunity mark uses the last valid midpoint at or before the mark. There is no endogenous market impact or hidden liquidity in this model.
 
+For each decision, subtract the fixed-delay cost from the alternative's cost. Report the signed difference, any change in executed quantity, and any change in volume-weighted fill price. The price comparison includes only orders that execute shares in both arms. Rather than round prices before comparing, cross-multiply the integer notional and share count: `N1 / q1` differs from `N0 / q0` exactly when `N1 × q0` differs from `N0 × q1`.
+
 ## Reproduction
 
 ```sh
 make data
 make -s study | cmp - results/aapl-study.json
+make -s figure | cmp - results/latency-and-cost.svg
 ```
 
-The pinned trace was captured on an Apple Silicon host running Ubuntu 26.04 arm64 in Docker Desktop, GCC 15.2.0, release build, without CPU pinning. The feed and consumer were in the same VM. The command on the pinned trading-engine checkout was:
+The [bundled input](../results/latency-trace.csv.gz) contains 30,000 consecutive exchange-to-book samples. The source and consumer were in the same Ubuntu 26.04 arm64 VM on an Apple Silicon host. The feed offered 50,000 synthetic messages per second with a configured packet loss rate of 2%; 592 messages were recovered over TCP. There was no CPU pinning.
 
-```sh
-./scripts/run_pipeline.sh --messages 30000 --rate 50000 --drop-rate 0.02 \
-  --csv /tmp/quantforge-wire.csv
-```
-
-The run recorded 30,000 messages, 592 recovered via TCP. The input stores only `sequence`, `recovered` and `wire_ns` from that CSV. The checked-in trace makes the study deterministic; a capture on another machine will have different timings. The archived market data contains just one session. Do not redistribute data without the provider's permission.
+The CSV columns are `sequence`, `recovered` and `wire_ns`. Only message order and delay are needed for the replay. The chart shows the raw capture's empirical exceedance function, `count(delay > threshold) / count(all samples)`, with log-scaled axes; it stops before the exceedance reaches zero. The original timings are fixed input for reproduction and are not synchronized with the historical book. Do not redistribute the market data without the provider's permission.
 
 ## Next study
 
