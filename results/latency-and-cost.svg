@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 458" width="920" height="458" role="img"
+ aria-labelledby="title desc">
+  <title id="title">A longer tail, nearly the same order costs</title>
+  <desc id="desc">Delay grew from a fixed median of 10.50 microseconds
+  to a sample p99 of 1.82 milliseconds. Only 6 of
+  23,398 paired decisions had different costs on this historical session.</desc>
+  <style>
+    text {font-family: "Avenir Next", "Segoe UI", sans-serif; fill:#172d2d}
+    .mono {font-family: Menlo, Consolas, monospace; letter-spacing:1px; font-size:12px}
+    .label {font-size:15px; font-weight:600}
+    .small {font-size:13px; fill:#485e5a}
+    .on-dark {fill:#edf6f0}
+  </style>
+  <rect width="920" height="458" rx="22" fill="#edf3ed"/>
+  <path d="M0 22Q0 0 22 0h876q22 0 22 22v2H0z" fill="#126858"/>
+  <text x="36" y="54" class="mono">QUANTFORGE / EXECUTION STUDY 01</text>
+  <text x="36" y="96" font-size="35" font-weight="700">A longer tail. Nearly the same cost.</text>
+  <text x="36" y="124" class="small">AAPL replay, June 21, 2012 / Same decisions and book in all three arms</text>
+  <text x="36" y="161" class="mono">APPLIED DELAY / LOG SCALE</text>
+  <path d="M70.00 181 V351" stroke="#cbd5d0"/><text x="70.00" y="378" text-anchor="middle" class="small">10 µs</text>
+<path d="M228.00 181 V351" stroke="#cbd5d0"/><text x="228.00" y="378" text-anchor="middle" class="small">100 µs</text>
+<path d="M386.00 181 V351" stroke="#cbd5d0"/><text x="386.00" y="378" text-anchor="middle" class="small">1 ms</text>
+<path d="M544.00 181 V351" stroke="#cbd5d0"/><text x="544.00" y="378" text-anchor="middle" class="small">10 ms</text>
+<text x="70" y="196" class="label">Fixed at measured median</text><path d="M70 210 H544" stroke="#cbd5d0"/><path d="M73.35 210 H73.35" stroke="#526462" stroke-dasharray="4 3"/><path d="M73.35 203 v14" stroke="#172d2d" stroke-width="1.5"/><circle cx="73.35" cy="210" r="5" fill="#126858"/>
+<text x="70" y="259" class="label">Draws from measured trace</text><path d="M70 273 H544" stroke="#cbd5d0"/><path d="M426.93 273 H463.75" stroke="#526462" stroke-dasharray="4 3"/><path d="M463.75 266 v14" stroke="#172d2d" stroke-width="1.5"/><circle cx="426.93" cy="273" r="5" fill="#126858"/>
+<text x="70" y="322" class="label">Same draws, clipped</text><path d="M70 336 H544" stroke="#cbd5d0"/><path d="M426.93 336 H430.53" stroke="#526462" stroke-dasharray="4 3"/><path d="M430.53 329 v14" stroke="#172d2d" stroke-width="1.5"/><circle cx="426.93" cy="336" r="5" fill="#126858"/>
+  <circle cx="70" cy="405" r="4.5" fill="#126858"/><text x="83" y="410" class="small">p99</text>
+  <path d="M130 398v13" stroke="#172d2d" stroke-width="1.5"/>
+  <text x="141" y="410" class="small">max</text>
+  <rect x="603" y="146" width="281" height="265" rx="15" fill="#172d2d"/>
+  <text x="625" y="178" class="mono on-dark">ORDERS WITH A CHANGED COST</text>
+  <text x="625" y="251" class="on-dark" font-size="65" font-weight="700">6</text>
+  <text x="710" y="247" class="on-dark" font-size="20">of 23,398</text>
+  <path d="M625 269H862" stroke="#638078"/>
+  <text x="625" y="303" class="label on-dark">2 higher</text>
+  <text x="754" y="303" class="label on-dark">4 lower</text>
+  <text x="625" y="350" class="small on-dark">Measured draws vs. fixed delay.</text>
+  <text x="625" y="374" class="small on-dark">Same total shares filled.</text>
+  <text x="36" y="436" class="small">Historical displayed book + timing trace from synthetic packets in a Linux VM. Not a profit test.</text>
+</svg>
